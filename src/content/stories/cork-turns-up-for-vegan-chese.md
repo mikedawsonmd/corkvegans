@@ -18,7 +18,7 @@ Fifty people filled the Nighttime Co-op at My Goodness in Cork on Saturday night
 
 [Cult! Plant-Based Che*se](https://thecheesycult.com/) sponsored the evening with eight che*ses to taste, from the smoky Fuego to the savory Gratta Vegano to the flavorful Blackheart. After tasting each flavor, everyone came back for their favorites.
 
-The variety surprised many people. "Wow, they're all so different in appearance, texture and flavor," one attendee said. The che*ses went well beyond what epople expected: "I never thought I would get full-on good cheese like that again." Attendees mingled and chatted, coming together as a community, "It was very special to be in a room full of vegans excited over cheese."
+The variety surprised many people. "Wow, they're all so different in appearance, texture and flavor," one attendee said. The che*ses went well beyond what people expected: "I never thought I would get full-on good cheese like that again." Attendees mingled and chatted, coming together as a community, "It was very special to be in a room full of vegans excited over cheese."
 
 Another highlight of the night was the group order that Cork Vegans received a 15% discount for: Even though only eight che*ses were on the tasting table, 20+ people ordered 12 different products.
 
