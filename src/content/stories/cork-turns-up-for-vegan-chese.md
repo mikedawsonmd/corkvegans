@@ -22,4 +22,4 @@ The variety surprised many people. "Wow, they're all so different in appearance,
 
 Another highlight of the night was the group order that Cork Vegans received a 15% discount for: Even though only eight che*ses were on the tasting table, 20+ people ordered 12 different products.
 
-A huge thank you to Cult! Plant-Based Che*se for sponsoring the event, to the volunteers who came together to make it happen and to everyone who joined and brought their enthusiasm for vegan che*se!
+A huge thank you to Cult! Plant-Based Che*se for sponsoring the event, to the volunteers who came together to make it happen and to everyone who joined and brought their enthusiasm for vegan cheese!
