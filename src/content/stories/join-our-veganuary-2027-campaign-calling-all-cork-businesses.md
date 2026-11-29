@@ -6,7 +6,7 @@ description: "Cork businesses: Veganuary is around the corner, we offer free
   businesses at the Night-Time Co-op on 15 December."
 category: Events
 author: Cork Vegans
-publishedAt: 2026-11-28
+publishedAt: 2026-11-29
 featuredImage: /src/assets/stories/website-5.jpg
 featuredImageAlt: A callout for Cork businesses to join Cork Vegans Veganuary campaign
 imageFocus: centre
