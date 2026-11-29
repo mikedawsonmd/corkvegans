@@ -154,7 +154,8 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
         if (fromLink) saveMemberCode(fromLink);
         const code = fromLink ?? savedMemberCode();
         const hash = code ? `#${token}/${code}` : `#${token}`;
-        if (window.location.hash !== hash) history.replaceState(history.state, "", `${window.location.pathname}${hash}`);
+        // Keeps any ?add= or ?test= query, which is read further down.
+        if (window.location.hash !== hash) history.replaceState(history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
 
         $("[data-card-qr]").innerHTML = renderSVG(`${window.location.origin}/membership/check/#${token}`, { ecc: "M", border: 0 });
         $("[data-card-qr] svg").setAttribute("aria-hidden", "true");
