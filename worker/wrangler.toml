@@ -34,10 +34,9 @@ GOOGLE_WALLET_PUBLISHED = "true"
 # APPLE_PASS_KEY, APPLE_PUSH_SECRET (docs/ADMIN-GUIDE.md, "Apple Wallet").
 APPLE_PASS_TYPE_ID = "pass.ie.corkvegans.membership"
 APPLE_TEAM_ID = "VWBMKHX79B"
-# "true" once a pass has been tested on an iPhone: emails then offer "Add to
-# Apple Wallet". Switch it on together with membership.appleWallet in
-# src/config/site.ts.
-APPLE_WALLET_PUBLISHED = "false"
+# "true": emails offer "Add to Apple Wallet" (on since 29 Nov 2026, after an
+# iPhone test). Keep in step with membership.appleWallet in src/config/site.ts.
+APPLE_WALLET_PUBLISHED = "true"
 
 # Apple Wallet: which devices have which passes, for updates (apple-wallet.js).
 [[kv_namespaces]]

@@ -217,7 +217,7 @@ from Google's brand guidelines; don't restyle it). Emails use a PNG copy
 because Gmail doesn't show SVG images. The pass logo is
 `public/images/wallet-logo.png` (660 × 660, as Google requires).
 
-**Apple Wallet** (built; switched off until tested on an iPhone). Members on
+**Apple Wallet** (live since 29 Nov 2026). Members on
 an iPhone, iPad or Safari on a Mac can add their card to Apple Wallet from
 the card page. The pass looks like the Google one: first name, month and
 year, the same QR code, and the member code and links on the back. How it
