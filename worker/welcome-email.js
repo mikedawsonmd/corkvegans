@@ -13,6 +13,9 @@ import { cardLink as cardLinkFor, walletLink as walletLinkFor } from "./card.js"
 import { BRAND, FONT, button, emailPage, escape, h2, link, p } from "./email-layout.js";
 import { CONTACT_EMAIL, EVENTBRITE_URL, SITE_URL } from "./site.js";
 
+/** The "Add to Apple Wallet" badge's width at 40px tall (scripts/build-email-images.ts). */
+export const APPLE_BADGE_WIDTH = 126;
+
 export { CONTACT_EMAIL, EVENTBRITE_URL, SITE_URL, escape };
 
 export const PER = { month: "a month", year: "a year" };
@@ -26,15 +29,20 @@ export function membershipPrice(subscription) {
 }
 
 /**
- * @param {{ firstName?: string, code: string, price: ReturnType<typeof membershipPrice>, discountEur: number, portalUrl?: string, cardToken?: string, googleWallet?: boolean }} details
+ * @param {{ firstName?: string, code: string, price: ReturnType<typeof membershipPrice>, discountEur: number, portalUrl?: string, cardToken?: string, googleWallet?: boolean, appleWallet?: boolean }} details
  * @returns {{ subject: string, text: string, html: string }}
  */
-export function welcomeEmail({ firstName, code, price, discountEur, portalUrl, cardToken, googleWallet = false }) {
+export function welcomeEmail({ firstName, code, price, discountEur, portalUrl, cardToken, googleWallet = false, appleWallet = false }) {
     const hello = firstName ? `Hi ${firstName},` : "Hi there,";
     // In the #fragment, so the token never reaches a server log.
     const cardLink = cardToken ? cardLinkFor(SITE_URL, cardToken, code) : "";
     const cardText = "Your membership card: open it on your phone to show you're a member, for example at our partner businesses.";
-    const walletText = cardToken && googleWallet ? `Add it to Google Wallet (Android phones): ${walletLinkFor(SITE_URL, cardToken, code)}` : "";
+    const googleLink = cardToken && googleWallet ? walletLinkFor(SITE_URL, cardToken, code, "google-wallet") : "";
+    const appleLink = cardToken && appleWallet ? walletLinkFor(SITE_URL, cardToken, code, "apple-wallet") : "";
+    const walletText = [
+        ...(appleLink ? [`Add it to Apple Wallet (iPhones): ${appleLink}`] : []),
+        ...(googleLink ? [`Add it to Google Wallet (Android phones): ${googleLink}`] : []),
+    ];
     const eventsLink = `${SITE_URL}/events/?member=${encodeURIComponent(code)}`;
     const termsLink = `${SITE_URL}/membership-terms/`;
     const paying = price ? `You're paying €${Number.isInteger(price.amount) ? price.amount : price.amount.toFixed(2)} ${PER[price.interval]}. Every member gets the same benefits, whatever they pay.` : "";
@@ -63,7 +71,7 @@ export function welcomeEmail({ firstName, code, price, discountEur, portalUrl, c
         `Book from our events page and your code is added for you: ${eventsLink}`,
         `All our events on Eventbrite: ${EVENTBRITE_URL}`,
         "",
-        ...(cardLink ? [`${cardText} ${cardLink}`, ...(walletText ? [walletText] : []), ""] : []),
+        ...(cardLink ? [`${cardText} ${cardLink}`, ...walletText, ""] : []),
         "Your membership",
         ...(paying ? [paying] : []),
         ...(portalUrl ? [`Manage or cancel your membership: ${portalUrl}`, changing] : []),
@@ -83,11 +91,22 @@ export function welcomeEmail({ firstName, code, price, discountEur, portalUrl, c
 <p style="margin:0;font-family:${FONT};font-size:36px;line-height:44px;font-weight:700;letter-spacing:4px">${escape(code)}</p>
 </td></tr>
 </table>`;
-    const walletLink = cardToken && googleWallet ? walletLinkFor(SITE_URL, cardToken, code) : "";
-    const walletBadge = walletLink
-        ? `<a href="${escape(walletLink)}" style="display:inline-block;margin:4px 0 8px"><img src="${SITE_URL}/images/email/add-to-google-wallet.png" width="226" height="40" alt="Add to Google Wallet" style="display:block;width:226px;height:40px;border:0"></a>
-${p("On an Android phone. On an iPhone, open your card and add it to your home screen instead.", `font-size:14px;line-height:20px;color:${BRAND.muted}`)}`
-        : "";
+    // Apple's and Google's official badges, side by side.
+    const badge = (href, image, width, alt) =>
+        `<a href="${escape(href)}" style="display:inline-block;margin:4px 8px 8px 0;vertical-align:top"><img src="${SITE_URL}/images/email/${image}" width="${width}" height="40" alt="${alt}" style="display:block;width:${width}px;height:40px;border:0"></a>`;
+    const badges = [
+        ...(appleLink ? [badge(appleLink, "add-to-apple-wallet.png", APPLE_BADGE_WIDTH, "Add to Apple Wallet")] : []),
+        ...(googleLink ? [badge(googleLink, "add-to-google-wallet.png", 226, "Add to Google Wallet")] : []),
+    ];
+    const walletNote =
+        appleLink && googleLink
+            ? "Apple Wallet on an iPhone, Google Wallet on an Android phone."
+            : googleLink
+              ? "On an Android phone. On an iPhone, open your card and add it to your home screen instead."
+              : appleLink
+                ? "On an iPhone. On an Android phone, open your card and add it to your home screen instead."
+                : "";
+    const walletBadge = badges.length ? `<div>${badges.join("")}</div>\n${p(walletNote, `font-size:14px;line-height:20px;color:${BRAND.muted}`)}` : "";
     const body = `${p(`<span style="font-size:24px;line-height:32px;font-weight:700">${escape(hello)}</span>`)}
 ${p("Welcome to Cork Vegans, and thank you for joining!")}
 ${codeBox}
@@ -98,7 +117,7 @@ ${p(`Your code is added for you on our events page. All our events are also on $
 ${
     cardLink
         ? `${h2("Your membership card")}
-${p(`Open it on your phone to show you're a member, for example at our partner businesses. It shows this month and a QR code they can scan to check it.${googleWallet ? "" : " Tip: add it to your home screen."}`)}
+${p(`Open it on your phone to show you're a member, for example at our partner businesses. It shows this month and a QR code they can scan to check it.${googleWallet || appleWallet ? "" : " Tip: add it to your home screen."}`)}
 ${button(cardLink, "Open your membership card", { outlined: true })}
 ${walletBadge}`
         : ""

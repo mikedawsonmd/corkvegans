@@ -7,15 +7,16 @@
  * membership ends. Below the card, "Show my member code" reveals the Eventbrite
  * code, which comes in the member's own card link (#<token>/<code>), never
  * from the QR code. With membership.googleWallet on, it also offers "Add to
- * Google Wallet" (not on iPhones, which have no Google Wallet). Only rendered
- * when features.payments is on.
+ * Google Wallet" (not on iPhones, which have no Google Wallet), and with
+ * membership.appleWallet "Add to Apple Wallet" (iPhones, iPads and Safari on
+ * a Mac). Only rendered when features.payments is on.
  */
 import { membership, site } from "../config/site";
 
 const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
 ---
 
-<div data-member-card-root data-endpoint={endpoint} data-google-wallet={membership.googleWallet ? "" : undefined} data-state="loading" class="w-full max-w-sm mx-auto flex flex-col items-center gap-lg">
+<div data-member-card-root data-endpoint={endpoint} data-google-wallet={membership.googleWallet ? "" : undefined} data-apple-wallet={membership.appleWallet ? "" : undefined} data-state="loading" class="w-full max-w-sm mx-auto flex flex-col items-center gap-lg">
     <p data-show="loading" class="text-body-md text-on-surface-variant" role="status">Loading your card…</p>
 
     <article
@@ -95,6 +96,19 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
             </div>
         </div>
     </div>
+
+    {
+        membership.appleWallet && (
+            <div data-show="valid" hidden>
+                <div data-wallet-apple class="flex flex-col items-center gap-sm" hidden>
+                    <button type="button" data-add-apple-wallet class="rounded-[0.6rem] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] disabled:opacity-60">
+                        <img src="/images/add-to-apple-wallet.svg" alt="Add to Apple Wallet" width="152" height="48" class="h-12 w-auto" />
+                    </button>
+                    <p data-apple-wallet-status role="status" class="text-label-sm text-on-surface-variant text-center empty:hidden"></p>
+                </div>
+            </div>
+        )
+    }
 
     {
         membership.googleWallet && (
@@ -216,6 +230,37 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
 
         // Google Wallet isn't on iPhones and iPads (iPadOS reports itself as a Mac with touch).
         const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        // On a Mac only Safari can add a pass to Wallet.
+        const macSafari = !apple && /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(navigator.userAgent);
+        const appleWallet = root.querySelector<HTMLElement>("[data-wallet-apple]");
+        if (appleWallet && "appleWallet" in root.dataset && (apple || macSafari)) {
+            appleWallet.hidden = false;
+            const button = $<HTMLButtonElement>("[data-add-apple-wallet]");
+            const status = $("[data-apple-wallet-status]");
+            button.addEventListener("click", () => {
+                // A form post, so Safari receives the pass itself and offers to
+                // add it. The token goes in the body, never the address.
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = `${endpoint}/membership/wallet/apple`;
+                form.hidden = true;
+                const field = document.createElement("input");
+                field.type = "hidden";
+                field.name = "token";
+                field.value = token;
+                form.append(field);
+                document.body.append(form);
+                button.disabled = true;
+                status.textContent = "Getting your card ready for Apple Wallet…";
+                form.submit();
+                form.remove();
+                // The page stays put while Wallet opens; let them try again if they need to.
+                window.setTimeout(() => {
+                    button.disabled = false;
+                    status.textContent = "";
+                }, 8000);
+            });
+        }
         const wallet = root.querySelector<HTMLElement>("[data-wallet-google]");
         if (wallet && "googleWallet" in root.dataset && !apple) {
             wallet.hidden = false;
@@ -231,14 +276,17 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
                     result.kind === "ended" ? "Your membership has ended, so this card can't be added." : "Sorry, we couldn't add your card to Google Wallet just now. Please try again.";
             });
         }
-        // The welcome email's "Add to Google Wallet" badge links here with ?add=google-wallet:
-        // start adding straight away, once, and drop the query so a reload doesn't repeat it.
+        // The welcome email's Wallet badges link here with ?add=google-wallet or
+        // ?add=apple-wallet: start adding straight away, once, and drop the
+        // query so a reload doesn't repeat it.
         const params = new URLSearchParams(window.location.search);
-        if (params.get("add") === "google-wallet") {
+        const add = params.get("add");
+        if (add === "google-wallet" || add === "apple-wallet") {
             params.delete("add");
             history.replaceState(history.state, "", `${window.location.pathname}${params.size ? `?${params}` : ""}${window.location.hash}`);
-            const button = root.querySelector<HTMLButtonElement>("[data-add-google-wallet]");
-            if (wallet && !wallet.hidden && button) button.click();
+            const box = add === "google-wallet" ? wallet : appleWallet;
+            const button = root.querySelector<HTMLButtonElement>(add === "google-wallet" ? "[data-add-google-wallet]" : "[data-add-apple-wallet]");
+            if (box && !box.hidden && button) button.click();
         }
         window.setInterval(() => root.dataset.state === "valid" && tick(), 1000);
         // Coming back to the page (e.g. reopening the shortcut) checks again.

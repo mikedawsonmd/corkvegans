@@ -13,3 +13,6 @@ dist-fixtures/
 # Cloudflare Worker local secrets and state
 .dev.vars
 .wrangler/
+
+# Apple Wallet signing key and certificates (never commit)
+.apple-wallet/

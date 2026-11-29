@@ -8,6 +8,10 @@
  *   POST /membership/card     whether a membership card is valid (card.js)
  *   POST /membership/wallet/google  the card's "Add to Google Wallet" link
  *                             (google-wallet.js; 404 until it's set up)
+ *   POST /membership/wallet/apple   the card's "Add to Apple Wallet" form:
+ *                             answers with the pass (apple-wallet.js)
+ *   /apple-wallet/…           Apple's pass web service and the push job
+ *                             (apple-wallet.js; 404 until it's set up)
  *   POST /stripe/webhook      Stripe events (stripe-webhook.js)
  *   /donate/session           retired: 410 Gone
  *
@@ -30,6 +34,7 @@
 
 import { StripeError, cors, json, passesTurnstile, preflight, rateLimit, readJson, safeMessage, stripe } from "./http.js";
 import { cardStatus, cardTokenFor, subscriptionForCard } from "./card.js";
+import { addToAppleWallet, appleWalletEnabled, handleAppleWallet } from "./apple-wallet.js";
 import { addToGoogleWallet, googleWalletEnabled } from "./google-wallet.js";
 import { CODE_PATTERN, LIVE, SOURCE, resendMemberCodes } from "./members.js";
 import { handleStripeWebhook } from "./stripe-webhook.js";
@@ -65,6 +70,11 @@ export async function handleMembership(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path === "/donate/session") return json({ error: "gone" }, 410);
     if (path === "/stripe/webhook") return env.STRIPE_WEBHOOK_SECRET ? handleStripeWebhook(request, env) : new Response("Not found", { status: 404 });
+    if (path.startsWith("/apple-wallet/")) return handleAppleWallet(request, env);
+    // A form post, not fetch: Safari has to receive the pass itself.
+    if (path === "/membership/wallet/apple") {
+        return env.PAYMENTS_ENABLED === "true" && appleWalletEnabled(env) ? addToAppleWallet(request, env) : new Response("Not found", { status: 404 });
+    }
 
     const route = { "/membership/session": join, "/membership/code": code, "/membership/resend": resend, "/membership/card": card, "/membership/wallet/google": googleWallet }[path];
     if (!route) return null;
