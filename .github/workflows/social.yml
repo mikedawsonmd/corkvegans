@@ -92,5 +92,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/social-posted.json
           git commit -m "Record social media posts [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Another commit (a Pages CMS save, say) can land on main between the
+          # pull and the push. Losing the record would mean the next run posts
+          # the story again, so try again on top of the new commit.
+          for attempt in 1 2 3 4 5 6; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main moved while saving the record (try $attempt); trying again."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Couldn't save the record of posts. Before the next run, add these posts to data/social-posted.json by hand, or they'll be posted again."
+          git show HEAD:data/social-posted.json
+          exit 1
