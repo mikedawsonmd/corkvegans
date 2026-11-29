@@ -255,7 +255,10 @@ Secrets (never commit them; the files are in the git-ignored
 `worker/wrangler.toml`. To switch it on for members, once a test pass works
 on an iPhone: `APPLE_WALLET_PUBLISHED = "true"` in `worker/wrangler.toml`
 (the welcome email's badge) and `PUBLIC_APPLE_WALLET` / `appleWallet` in
-`src/config/site.ts` (the card page's button). The button is Apple's
+`src/config/site.ts` (the card page's button). To try it before then, open
+your card link with `?test=apple-wallet` before the `#`
+(`https://corkvegans.ie/membership/card/?test=apple-wallet#…`): the button
+then shows on an iPhone, iPad or Safari on a Mac. The button is Apple's
 official badge (`public/images/add-to-apple-wallet.svg`, from Apple's "Add to
 Apple Wallet" guidelines; don't restyle it). Its PNG copy for emails is made
 by `node scripts/build-email-images.ts`. The pass images are made by

@@ -14,7 +14,7 @@ import { BRAND, FONT, button, emailPage, escape, h2, link, p } from "./email-lay
 import { CONTACT_EMAIL, EVENTBRITE_URL, SITE_URL } from "./site.js";
 
 /** The "Add to Apple Wallet" badge's width at 40px tall (scripts/build-email-images.ts). */
-export const APPLE_BADGE_WIDTH = 126;
+export const APPLE_BADGE_WIDTH = 127;
 
 export { CONTACT_EMAIL, EVENTBRITE_URL, SITE_URL, escape };
 

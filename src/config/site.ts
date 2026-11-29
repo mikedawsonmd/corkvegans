@@ -136,8 +136,7 @@ export const membership = fixtures
           turnstileSiteKey: "",
           portalUrl: "https://billing.example/login",
           googleWallet: true,
-          // On once the official badge is in public/images/add-to-apple-wallet.svg.
-          appleWallet: false,
+          appleWallet: true,
           discountEur: 5,
           eventbriteCodeParam: "discount",
       }

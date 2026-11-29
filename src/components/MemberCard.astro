@@ -97,18 +97,15 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
         </div>
     </div>
 
-    {
-        membership.appleWallet && (
-            <div data-show="valid" hidden>
-                <div data-wallet-apple class="flex flex-col items-center gap-sm" hidden>
-                    <button type="button" data-add-apple-wallet class="rounded-[0.6rem] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] disabled:opacity-60">
-                        <img src="/images/add-to-apple-wallet.svg" alt="Add to Apple Wallet" width="152" height="48" class="h-12 w-auto" />
-                    </button>
-                    <p data-apple-wallet-status role="status" class="text-label-sm text-on-surface-variant text-center empty:hidden"></p>
-                </div>
-            </div>
-        )
-    }
+    <!-- Always in the page, but only shown with membership.appleWallet on, or with ?test=apple-wallet for trying it before then. -->
+    <div data-show="valid" hidden>
+        <div data-wallet-apple class="flex flex-col items-center gap-sm" hidden>
+            <button type="button" data-add-apple-wallet class="rounded-[0.6rem] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] disabled:opacity-60">
+                <img src="/images/add-to-apple-wallet.svg" alt="Add to Apple Wallet" width="152" height="48" class="h-12 w-auto" />
+            </button>
+            <p data-apple-wallet-status role="status" class="text-label-sm text-on-surface-variant text-center empty:hidden"></p>
+        </div>
+    </div>
 
     {
         membership.googleWallet && (
@@ -233,7 +230,8 @@ const endpoint = membership.endpoint.trim().replace(/\/+$/, "");
         // On a Mac only Safari can add a pass to Wallet.
         const macSafari = !apple && /Macintosh/.test(navigator.userAgent) && /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(navigator.userAgent);
         const appleWallet = root.querySelector<HTMLElement>("[data-wallet-apple]");
-        if (appleWallet && "appleWallet" in root.dataset && (apple || macSafari)) {
+        const appleWalletOn = "appleWallet" in root.dataset || new URLSearchParams(window.location.search).get("test") === "apple-wallet";
+        if (appleWallet && appleWalletOn && (apple || macSafari)) {
             appleWallet.hidden = false;
             const button = $<HTMLButtonElement>("[data-add-apple-wallet]");
             const status = $("[data-apple-wallet-status]");
