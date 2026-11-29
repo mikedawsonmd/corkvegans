@@ -51,4 +51,4 @@ We’re hosting an event for businesses at My Goodness at the Night Time Co-op o
 
 **Sign up here.**
 
-To take part or come along on the 15th, sign up here: [sign-up link]. You can also email us at [email]. We can’t wait to work with you this Veganuary.
+To take part or come along on the 15th, [sign up here](https://www.eventbrite.ie/e/veganuary-for-cork-businesses-menu-ideas-and-support-evening-tickets-2005033445008). You can also email us at crkvgns@gmail.com. We can’t wait to work with you this Veganuary.
