@@ -176,7 +176,7 @@ end date if the member has cancelled), or a red "Not a current member". A
 member can't get a new token without changing `MEMBER_CODE_SECRET`, which
 would also change every future member code, so never change it.
 
-**Google Wallet** (built; **needs owner setup** before it's switched on).
+**Google Wallet** (live since 27 Nov 2026).
 Members can add their card to Google Wallet from the card page (not on
 iPhones). The pass shows the first name, the month and year, and the same
 QR code. The member code and a "Book events with your member discount" link
@@ -215,9 +215,64 @@ The button is Google's official badge (`public/images/add-to-google-wallet.svg`,
 from Google's brand guidelines; don't restyle it). Emails use a PNG copy
 (`public/images/email/`, made by `node scripts/build-email-images.ts`),
 because Gmail doesn't show SVG images. The pass logo is
-`public/images/wallet-logo.png` (660 × 660, as Google requires). Apple
-Wallet isn't built yet: it needs the Apple Developer Program (about €99 a
-year), a Pass Type ID and its certificate.
+`public/images/wallet-logo.png` (660 × 660, as Google requires).
+
+**Apple Wallet** (built; switched off until tested on an iPhone). Members on
+an iPhone, iPad or Safari on a Mac can add their card to Apple Wallet from
+the card page. The pass looks like the Google one: first name, month and
+year, the same QR code, and the member code and links on the back. How it
+stays up to date:
+
+- The card page posts a form to the Worker (`POST /membership/wallet/apple`),
+  which builds and signs the pass on the spot (`worker/apple-wallet.js`,
+  `worker/pkpass.js`) and Safari offers to add it.
+- The member's iPhone then registers with the Worker's pass web service
+  (`/apple-wallet/v1/…`), which keeps device IDs and push tokens in the
+  Cloudflare KV namespace `APPLE_WALLET`.
+- The Stripe webhook notes each renewal, cancellation and ending. Every 6
+  hours the GitHub Actions job **Apple Wallet updates**
+  (`.github/workflows/apple-wallet-push.yml`) asks the Worker which devices
+  need telling (and, on the 1st, all of them, as the month moves on), sends
+  each an Apple push, and the phones fetch their new pass. A Worker can't
+  send Apple pushes itself (they need HTTP/2 with a client certificate).
+- Each pass also expires 3 days after the paid period, in case updates stop.
+
+The certificate is in an Apple Developer account belonging to a member of
+the organiser's family (Team ID `VWBMKHX79B`, Pass Type ID
+`pass.ie.corkvegans.membership`). Setup notes for him:
+https://claude.ai/artifact/3egWuoYm4qVSarBReJeraJ
+
+Secrets (never commit them; the files are in the git-ignored
+`worker/.apple-wallet/`):
+
+| Secret | Worker (`npx wrangler secret put …` in `worker/`) | GitHub (Settings → Secrets → Actions) |
+| --- | --- | --- |
+| `APPLE_PASS_CERT` | `pass.pem` | `pass.pem` |
+| `APPLE_PASS_KEY` | `pass.key` | `pass.key` |
+| `APPLE_PUSH_SECRET` | `push-secret` | `push-secret` (the same value) |
+
+`APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID` and the KV namespace are in
+`worker/wrangler.toml`. To switch it on for members, once a test pass works
+on an iPhone: `APPLE_WALLET_PUBLISHED = "true"` in `worker/wrangler.toml`
+(the welcome email's badge) and `PUBLIC_APPLE_WALLET` / `appleWallet` in
+`src/config/site.ts` (the card page's button). To try it before then, open
+your card link with `?test=apple-wallet` before the `#`
+(`https://corkvegans.ie/membership/card/?test=apple-wallet#…`): the button
+then shows on an iPhone, iPad or Safari on a Mac. The button is Apple's
+official badge (`public/images/add-to-apple-wallet.svg`, from Apple's "Add to
+Apple Wallet" guidelines; don't restyle it). Its PNG copy for emails is made
+by `node scripts/build-email-images.ts`. The pass images are made by
+`node scripts/build-apple-wallet-images.ts`.
+
+**Renewing the certificate (every year, before 29 December).** The
+certificate expires on **29 Dec 2027**; after that, passes stay in Wallet
+but stop updating, and the push job fails. About a month before: make a new
+request from the same key (`openssl req -new -key worker/.apple-wallet/pass.key
+-subj "/emailAddress=crkvgns@gmail.com/CN=Cork Vegans Pass/C=IE" -out
+CorkVegans.certSigningRequest`), send it to the account holder to repeat
+part 2 of the setup notes, convert the new `pass.cer` (`openssl x509 -inform
+der -in pass.cer -out pass.pem`) and update `APPLE_PASS_CERT` in both places.
+The Pass Type ID stays the same, so members keep their cards.
 
 **Partner businesses.** Organisers add them in Pages CMS → **Partners**:
 name, discount, short description, area, website, logo and how to claim. New
@@ -241,6 +296,7 @@ out from the subscription ID, so a member never gets two codes.
 | Join form, amounts and limits | `src/components/MembershipForm.astro`, `src/scripts/membership-form.ts`, `src/lib/membership.ts` |
 | Card and check pages | `src/components/MemberCard.astro`, `src/components/CardCheck.astro`, `src/scripts/card-api.ts`, `src/scripts/member-card.ts`, `worker/card.js` |
 | Google Wallet | `worker/google-wallet.js`, `googleWallet` in `src/config/site.ts` |
+| Apple Wallet | `worker/apple-wallet.js`, `worker/pkpass.js`, `scripts/apple-wallet-push.ts`, `appleWallet` in `src/config/site.ts` |
 | Partner businesses | `src/content/partners/`, `src/lib/partners.ts`, Pages CMS "Partners" |
 | On/off switch | `features.payments` in `src/config/site.ts` |
 | Publishable key, Worker address, Turnstile site key, portal link, €5 | `membership` in `src/config/site.ts` |

@@ -136,6 +136,7 @@ export const membership = fixtures
           turnstileSiteKey: "",
           portalUrl: "https://billing.example/login",
           googleWallet: true,
+          appleWallet: true,
           discountEur: 5,
           eventbriteCodeParam: "discount",
       }
@@ -158,6 +159,13 @@ export const membership = fixtures
            * for a single build. Keep in step with the Worker's GOOGLE_WALLET_PUBLISHED.
            */
           googleWallet: env("PUBLIC_GOOGLE_WALLET") !== "false",
+          /**
+           * "Add to Apple Wallet" on the membership card (iPhones, iPads and
+           * Safari on a Mac). Off until a pass has been tested on an iPhone;
+           * PUBLIC_APPLE_WALLET=true shows it for a single build. Keep in step
+           * with the Worker's APPLE_WALLET_PUBLISHED.
+           */
+          appleWallet: env("PUBLIC_APPLE_WALLET") === "true",
           /** Euros off a member ticket. Keep in step with the Worker's MEMBER_DISCOUNT_EUR. */
           discountEur: 5,
           /** The query parameter that makes Eventbrite apply a code from an event link. */

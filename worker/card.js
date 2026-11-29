@@ -37,10 +37,10 @@ export const cardLink = (siteUrl, token, code) => `${siteUrl}/membership/card/#$
 
 /**
  * The same card link, asking the card page to start "Add to Google Wallet"
- * straight away (the email's Wallet badge). The query has nothing secret in
- * it; the token stays in the #fragment.
+ * (or "apple-wallet") straight away: the email's Wallet badges. The query has
+ * nothing secret in it; the token stays in the #fragment.
  */
-export const walletLink = (siteUrl, token, code) => cardLink(siteUrl, token, code).replace("/membership/card/#", "/membership/card/?add=google-wallet#");
+export const walletLink = (siteUrl, token, code, wallet = "google-wallet") => cardLink(siteUrl, token, code).replace("/membership/card/#", `/membership/card/?add=${wallet}#`);
 
 /** The subscription ID in a genuine token, or null. */
 export async function subscriptionForCard(token, secret) {

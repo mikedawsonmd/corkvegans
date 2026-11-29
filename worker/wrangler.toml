@@ -28,6 +28,21 @@ GOOGLE_WALLET_ISSUER_ID = "3388000000023233601"
 # Google Wallet". Switch it on together with membership.googleWallet in
 # src/config/site.ts (google-wallet.js, googleWalletInEmails).
 GOOGLE_WALLET_PUBLISHED = "true"
+# Apple Wallet (apple-wallet.js). The Pass Type ID and Team ID come from the
+# Apple Developer account the certificate is in (not secret). The certificate,
+# its key and the push job's shared secret are secrets: APPLE_PASS_CERT,
+# APPLE_PASS_KEY, APPLE_PUSH_SECRET (docs/ADMIN-GUIDE.md, "Apple Wallet").
+APPLE_PASS_TYPE_ID = "pass.ie.corkvegans.membership"
+APPLE_TEAM_ID = "VWBMKHX79B"
+# "true" once a pass has been tested on an iPhone: emails then offer "Add to
+# Apple Wallet". Switch it on together with membership.appleWallet in
+# src/config/site.ts.
+APPLE_WALLET_PUBLISHED = "false"
+
+# Apple Wallet: which devices have which passes, for updates (apple-wallet.js).
+[[kv_namespaces]]
+binding = "APPLE_WALLET"
+id = "b08fa64bad414b0da3421b9b65358748"
 
 # Per-IP limits. If you merge membership.js into another Worker, copy these
 # blocks into its config.

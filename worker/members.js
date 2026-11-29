@@ -11,6 +11,7 @@
  */
 
 import { cardTokenFor } from "./card.js";
+import { appleWalletInEmails, noteApplePassChange } from "./apple-wallet.js";
 import { googleWalletInEmails, updateWalletPass } from "./google-wallet.js";
 import { createMemberDiscount, removeMemberDiscount, setMemberDiscountEnd } from "./eventbrite.js";
 import { stripe } from "./http.js";
@@ -57,6 +58,7 @@ async function sendWelcome(env, subscription, to) {
         portalUrl: env.STRIPE_PORTAL_URL,
         cardToken: await cardTokenFor(subscription.id, env.MEMBER_CODE_SECRET),
         googleWallet: googleWalletInEmails(env),
+        appleWallet: appleWalletInEmails(env),
     });
     await sendEmail(env, to, content);
 }
@@ -91,7 +93,7 @@ export async function memberJoined(env, session, now = new Date()) {
     return "joined";
 }
 
-/** invoice.paid: a renewal (or tier change) moves the code's end date to the new period end, and updates any wallet pass. */
+/** invoice.paid: a renewal (or tier change) moves the code's end date to the new period end, and updates any wallet passes. */
 export async function membershipRenewed(env, invoice, now = new Date()) {
     // The first invoice is handled by memberJoined, which makes the code.
     if (invoice.billing_reason === "subscription_create") return "ignored";
@@ -103,6 +105,7 @@ export async function membershipRenewed(env, invoice, now = new Date()) {
     if (!subscription.metadata.eventbrite_discount_id) return "no code yet";
     await setMemberDiscountEnd(env, subscription.metadata.eventbrite_discount_id, codeEndDate(subscription, env));
     await updateWalletPass(env, subscription, now);
+    await noteApplePassChange(env, subscription, now);
     return "extended";
 }
 
@@ -110,6 +113,7 @@ export async function membershipRenewed(env, invoice, now = new Date()) {
 export async function membershipEnded(env, subscription, now = new Date()) {
     if (subscription.metadata?.source !== SOURCE) return "ignored";
     await updateWalletPass(env, subscription, now);
+    await noteApplePassChange(env, subscription, now);
     if (!subscription.metadata.eventbrite_discount_id) return "ignored";
     return removeMemberDiscount(env, subscription.metadata.eventbrite_discount_id, now);
 }

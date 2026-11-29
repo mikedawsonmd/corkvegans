@@ -1,0 +1,56 @@
+# Tells members' iPhones when their Apple Wallet membership card has changed
+# (renewed, cancelled, ended, or a new month), so Wallet fetches the new card
+# from the membership Worker. Cloudflare Workers can't talk to Apple's push
+# service, so this job does the pushing: scripts/apple-wallet-push.ts.
+#
+# Runs when:
+#   - every 6 hours (00:20 UTC is just after midnight in Cork, winter or
+#     summer, so cards move on to the new month first thing on the 1st),
+#   - manually: Actions → "Apple Wallet updates" → "Run workflow".
+#
+# Needs the repository secrets APPLE_PASS_CERT, APPLE_PASS_KEY and
+# APPLE_PUSH_SECRET (docs/ADMIN-GUIDE.md, "Apple Wallet"). Until they're set
+# it does nothing. A failed run usually means the certificate has expired.
+
+name: Apple Wallet updates
+
+on:
+  schedule:
+    - cron: "20 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-wallet-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APPLE_PASS_CERT: ${{ secrets.APPLE_PASS_CERT }}
+      APPLE_PASS_KEY: ${{ secrets.APPLE_PASS_KEY }}
+      APPLE_PUSH_SECRET: ${{ secrets.APPLE_PUSH_SECRET }}
+      APPLE_PASS_TYPE_ID: pass.ie.corkvegans.membership
+      MEMBERSHIP_ENDPOINT: https://corkvegans-membership.mikedawsonmd.workers.dev
+    steps:
+      - name: Skip until set up
+        if: env.APPLE_PUSH_SECRET == ''
+        run: echo "Apple Wallet secrets aren't set yet; nothing to do."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.APPLE_PUSH_SECRET != ''
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: env.APPLE_PUSH_SECRET != ''
+        with:
+          node-version: 24
+
+      - name: Send the pushes
+        if: env.APPLE_PUSH_SECRET != ''
+        run: node scripts/apple-wallet-push.ts

@@ -48,6 +48,15 @@ const email = `mailto:${contactEmail}`;
                     <li><strong>Cloudflare</strong> runs the service behind the join form and membership cards, and may check you're not a bot.</li>
                     <li><strong>Formspree</strong> delivers messages from our contact and volunteer forms.</li>
                     {
+                        membership.appleWallet && (
+                            <li>
+                                <strong>Apple</strong>, only if you add your membership card to Apple Wallet: the card is kept on your device. To keep it
+                                up to date, your device gives us an ID for itself and a push token, which we keep with Cloudflare until you remove
+                                the card, and Apple's push service tells your device when your card has changed.
+                            </li>
+                        )
+                    }
+                    {
                         membership.googleWallet && (
                             <li>
                                 <strong>Google</strong>, only if you add your membership card to Google Wallet: Google keeps your first name, member

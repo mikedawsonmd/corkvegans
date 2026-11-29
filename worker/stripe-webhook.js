@@ -9,6 +9,7 @@
  */
 
 import { json, safeMessage } from "./http.js";
+import { noteApplePassChange } from "./apple-wallet.js";
 import { updateWalletPass } from "./google-wallet.js";
 import { memberJoined, membershipEnded, membershipRenewed } from "./members.js";
 
@@ -51,6 +52,7 @@ export async function handleStripeEvent(env, event, now = new Date()) {
             // expires, or is removed on .deleted); tier changes don't touch it.
             // A wallet pass shows the end date once the member cancels.
             await updateWalletPass(env, object, now);
+            if (object.metadata?.source === "corkvegans.ie") await noteApplePassChange(env, object, now);
             return "unchanged";
         case "customer.subscription.deleted":
             return membershipEnded(env, object, now);
