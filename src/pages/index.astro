@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AboutIntro from "../components/AboutIntro.astro";
 import EventList from "../components/EventList.astro";
+import ResourcesTeaser from "../components/ResourcesTeaser.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import StoryCard from "../components/StoryCard.astro";
 import SupportTeaser from "../components/SupportTeaser.astro";
@@ -67,7 +68,7 @@ const button = "cv-btn cv-btn-md cv-btn-primary";
     <AboutIntro showMoreLink />
 
     <!-- Events Section -->
-    <section class="relative pt-xl pb-xl bg-surface-container-lowest" id="events" aria-labelledby="events-heading" {...animalSpot("floor", "events-foot")}>
+    <section class="relative pt-xl pb-xl bg-surface-container-lowest" id="events" aria-labelledby="events-heading" {...animalSpot("floor", "events-foot", { room: true })}>
         <div class="max-w-7xl mx-auto px-margin-mobile">
             <SectionHeading id="events-heading" eyebrow="What's on" title="Upcoming events" />
             <EventList events={events} limit={3} asOf={getEventsAsOf()} label="Upcoming Cork Vegans events" />
@@ -79,6 +80,8 @@ const button = "cv-btn cv-btn-md cv-btn-primary";
             </div>
         </div>
     </section>
+
+    <ResourcesTeaser />
 
     {
         latestStories.length > 0 && (

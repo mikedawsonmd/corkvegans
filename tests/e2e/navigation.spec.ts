@@ -206,6 +206,19 @@ test.describe("navigation", () => {
         await expect(page).toHaveURL("/resources/");
     });
 
+    test("homepage links straight to the WhatsApp community and food map", async ({ page }) => {
+        await page.goto("/");
+        const section = page.getByRole("region", { name: "Useful links" });
+        for (const [name, href] of [
+            [/WhatsApp community/, "https://chat.whatsapp.com/GLVQxJC9qCFK4xGSUafwo3"],
+            [/Cork vegan food map/, "https://maps.app.goo.gl/2pRjVTprqDZsYrKp8"],
+        ] as const) {
+            const link = section.getByRole("link", { name });
+            await expect(link).toHaveAttribute("href", href);
+            await expect(link).toHaveAttribute("rel", /noopener/);
+        }
+    });
+
     test("resources page lists external links safely", async ({ page }) => {
         await page.goto("/resources/");
         const tiles = page.locator("main ul a");
