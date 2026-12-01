@@ -159,16 +159,16 @@ test.describe("join form", () => {
         await expect(monthly).toBeHidden();
         const yearly = page.getByRole("group", { name: "Yearly amount" });
         await expect(yearly.getByRole("radio")).toHaveCount(3);
-        await expect(yearly.getByRole("radio", { name: "€50 a year" })).toBeChecked();
+        await expect(yearly.getByRole("radio", { name: "€60 a year" })).toBeChecked();
         await expect(yearly.getByRole("radio", { name: "€100 a year" })).toBeAttached();
 
         await fillDetails(page);
         await yearly.getByText("Other").click();
         const other = page.getByLabel("Your amount");
-        await expect(page.getByText("Whole euros, from €50 to €500 a year.")).toBeVisible();
-        await other.fill("40");
+        await expect(page.getByText("Whole euros, from €60 to €500 a year.")).toBeVisible();
+        await other.fill("59");
         await page.getByRole("button", { name: "Join" }).click();
-        await expect(page.getByRole("alert").filter({ hasText: "smallest yearly amount is €50 a year" })).toBeVisible();
+        await expect(page.getByRole("alert").filter({ hasText: "smallest yearly amount is €60 a year" })).toBeVisible();
         await expect(other).toHaveAttribute("aria-invalid", "true");
         await expect(other).toBeFocused();
 

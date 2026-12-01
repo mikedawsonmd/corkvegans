@@ -163,10 +163,10 @@ describe("Apple Wallet: the pass", () => {
     it("shows the end date once cancelled, and is voided once the membership has ended", async () => {
         setUp();
         const cancelling = await passJson(env, subscription({ id: "sub_1abcdefgh", cancel_at_period_end: true } as never), { webServiceURL: "x", now: NOV });
-        expect(cancelling.generic.secondaryFields.at(-1).value).toBe("Ends 15 January 2027");
+        expect(cancelling.generic.secondaryFields.at(-1)?.value).toBe("Ends 15 January 2027");
         const ended = await passJson(env, subscription({ id: "sub_1abcdefgh", status: "canceled" }), { webServiceURL: "x", now: NOV });
         expect(ended).toMatchObject({ voided: true });
-        expect(ended.expirationDate).toBeUndefined();
+        expect(ended).not.toHaveProperty("expirationDate");
         expect(ended.generic.primaryFields[0].value).toBe("Membership ended");
         expect(JSON.stringify(ended)).not.toMatch(/CV-/);
     });
