@@ -219,6 +219,21 @@ test.describe("navigation", () => {
         }
     });
 
+    test("hero Resources button jumps to the homepage section, clear of the header", async ({ page }) => {
+        await page.goto("/");
+        await page.locator("main section").first().getByRole("link", { name: "Resources" }).click();
+        await expect(page).toHaveURL("/#resources");
+        const heading = page.getByRole("heading", { name: "Useful links" });
+        await expect(heading).toBeInViewport({ ratio: 1 });
+        // Not hidden behind the fixed header once scrolling settles.
+        await expect
+            .poll(async () => {
+                const header = (await page.locator("header").first().boundingBox())!;
+                return (await heading.boundingBox())!.y - (header.y + header.height);
+            })
+            .toBeGreaterThan(0);
+    });
+
     test("resources page lists external links safely", async ({ page }) => {
         await page.goto("/resources/");
         const tiles = page.locator("main ul a");
